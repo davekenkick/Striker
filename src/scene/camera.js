@@ -20,15 +20,19 @@ export function createCamera() {
     nearestVisibleDistance,
     farthestVisibleDistance,
   );
-  // Moves the camera right, up and back (it starts at the center)
-  camera.position.set(-0.21, 3.46, 8.71);
+  // Starts 3 meters to the fighter's right, for a side view (the fighter faces +Z)
+  camera.position.set(-3, 1.4, 0);
 
   return camera;
 }
 
-// Lets the mouse move the camera, and points it at the center
+// Lets the mouse move the camera, and points it at the fighter
 export function createCameraControls(camera, renderer) {
   const cameraControls = new OrbitControls(camera, renderer.domElement);
+  // Looks at the fighter's chest, 1 meter up, instead of at the floor
+  cameraControls.target.set(0, 1, 0);
+  // Applies the new target (the controls ignore it otherwise)
+  cameraControls.update();
   // OPTIONAL: limits how far you can zoom out
   cameraControls.maxDistance = 14;
   // OPTIONAL: stops the camera from orbiting below the ground
