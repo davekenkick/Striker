@@ -84,7 +84,7 @@ function handleResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-// Draws one frame
+// Draws one frame...
 function renderFrame() {
   // Draws the scene from the camera's view
   renderer.render(scene, camera);
