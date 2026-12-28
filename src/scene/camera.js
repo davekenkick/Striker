@@ -21,7 +21,7 @@ export function createCamera() {
     farthestVisibleDistance,
   );
   // Moves the camera right, up and back (it starts at the center)
-  camera.position.set(8, 6, 8);
+  camera.position.set(-0.21, 3.46, 8.71);
 
   return camera;
 }
