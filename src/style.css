@@ -1,3 +1,22 @@
+@import 'tailwindcss';
+@import '@fontsource/bebas-neue/latin-400.css';
+@import '@fontsource/saira-condensed/latin-400.css';
+@import '@fontsource/saira-condensed/latin-600.css';
+
+/* Each name here becomes Tailwind classes, such as bg-panel or font-heading */
+@theme {
+  --font-heading: 'Bebas Neue', sans-serif;
+  --font-body: 'Saira Condensed', sans-serif;
+
+  --color-panel: #0d0f13;
+  --color-panel-line: #3b464f;
+  --color-bracket: #a9bccb;
+  --color-heading: #eef4f9;
+  --color-label: #8fa3b1;
+  --color-accent: #b81f36;
+  --color-accent-line: #7e3542;
+}
+
 body {
   margin: 0;
   overflow: hidden;

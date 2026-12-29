@@ -20,9 +20,18 @@
   },
   "homepage": "https://github.com/davekenkick/Strikr#readme",
   "dependencies": {
+    "@fontsource/bebas-neue": "^6.0.0",
+    "@fontsource/saira-condensed": "^6.0.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.4.6"
   },
   "private": true
