@@ -5,8 +5,14 @@ export function ActionButton({ icon, label, isDashed = false }) {
   return (
     <button
       type="button"
-      className={`flex h-14 cursor-pointer items-center gap-3.5 border border-accent-line bg-accent/12 pr-5 pl-2.5 font-body text-[21.5px] font-semibold text-white hover:bg-accent/30 ${borderStyle}`}
+      className={`group relative flex h-14 cursor-pointer items-center gap-3.5 overflow-hidden border border-accent-line bg-accent/12 pr-24 pl-2.5 font-body text-[21.5px] font-semibold text-white hover:border-white hover:bg-panel focus-visible:border-white focus-visible:bg-panel focus-visible:outline-hidden ${borderStyle}`}
     >
+      {/* The stripes that slide in on hover. The pr-24 above leaves room for them */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 w-[90px] translate-x-5 bg-stripes opacity-0 transition duration-120 [clip-path:polygon(40px_0,100%_0,100%_100%,0_100%)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+      />
+
       {/* The clip-path cuts off the top right and bottom left corners */}
       <span
         aria-hidden="true"

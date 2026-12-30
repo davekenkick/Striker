@@ -15,6 +15,12 @@
   --color-label: #8fa3b1;
   --color-accent: #b81f36;
   --color-accent-line: #7e3542;
+
+  --background-image-stripes: repeating-linear-gradient(
+    135deg,
+    transparent 0 10px,
+    var(--color-accent) 10px 12px
+  );
 }
 
 body {
