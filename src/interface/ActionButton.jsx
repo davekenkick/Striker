@@ -6,7 +6,7 @@ export function ActionButton({ icon, label, onClick, isDashed = false }) {
     <button
       type="button"
       onClick={onClick}
-      className={`group relative flex h-14 cursor-pointer items-center gap-3.5 overflow-hidden border border-accent-line bg-accent/12 pr-24 pl-2.5 font-body text-[21.5px] font-semibold text-white hover:border-white hover:bg-panel focus-visible:border-white focus-visible:bg-panel focus-visible:outline-hidden ${borderStyle}`}
+      className={`group relative flex h-14 cursor-pointer items-center gap-3.5 overflow-hidden border border-accent-line bg-accent/12 pr-24 pl-2.5 font-inter text-[17px] font-semibold whitespace-nowrap text-white hover:border-white hover:bg-panel focus-visible:border-white focus-visible:bg-panel focus-visible:outline-hidden ${borderStyle}`}
     >
       {/* The stripes that slide in on hover. The pr-24 above leaves room for them */}
       <span
@@ -17,7 +17,7 @@ export function ActionButton({ icon, label, onClick, isDashed = false }) {
       {/* The clip-path cuts off the top right and bottom left corners */}
       <span
         aria-hidden="true"
-        className="flex size-8 items-center justify-center bg-accent font-sans text-2xl leading-none [clip-path:polygon(0_0,75%_0,100%_25%,100%_100%,25%_100%,0_75%)]"
+        className="flex size-8 shrink-0 items-center justify-center bg-accent font-sans text-2xl leading-none [clip-path:polygon(0_0,75%_0,100%_25%,100%_100%,25%_100%,0_75%)]"
       >
         {icon}
       </span>

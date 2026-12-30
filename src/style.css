@@ -1,12 +1,19 @@
 @import 'tailwindcss';
-@import '@fontsource/bebas-neue/latin-400.css';
 @import '@fontsource/saira-condensed/latin-400.css';
-@import '@fontsource/saira-condensed/latin-600.css';
+@import '@fontsource/inter/latin-600.css';
 
-/* Each name here becomes Tailwind classes, such as bg-panel or font-heading */
+/* Our own font, built by fonts/build_athletic_font.js. It only has slanted
+   capitals and numbers, so it needs no bold, italic or uppercase classes. */
+@font-face {
+  font-family: 'Athletic';
+  src: url('./fonts/athletic.otf') format('opentype');
+}
+
+/* Each name here becomes Tailwind classes, such as bg-panel or font-athletic */
 @theme {
-  --font-heading: 'Bebas Neue', sans-serif;
+  --font-athletic: 'Athletic', sans-serif;
   --font-body: 'Saira Condensed', sans-serif;
+  --font-inter: 'Inter', sans-serif;
 
   --color-panel: #0d0f13;
   --color-panel-line: #3b464f;
