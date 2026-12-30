@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource/saira-condensed/latin-400.css';
+@import '@fontsource/saira-condensed/latin-600.css';
 @import '@fontsource/inter/latin-600.css';
 
 /* Our own font, built by fonts/build_athletic_font.js. It only has slanted
@@ -28,6 +29,32 @@
     transparent 0 10px,
     var(--color-accent) 10px 12px
   );
+
+  /* The Moves panel. Its reds and grays are slightly different from the top bar's */
+  --color-moves-panel: #0d0f12;
+  --color-moves-line: #3a4a55;
+  --color-moves-text: #a9c0cc;
+  --color-moves-hint: #8fa3ae;
+  --color-moves-red: #a3182f;
+  --color-tab: #12080b;
+  --color-tab-pressed: #2b0d14;
+  --color-tab-arrow: #d93a53;
+  --color-drop-area: #14090c;
+  --color-drop-area-over: #1c0b10;
+  --color-move-group: #12151a;
+  --color-move: #241015;
+  --color-move-hover: #3a1520;
+  --color-move-line: #8a2235;
+  --color-move-preview: #c98a96;
+
+  --animate-preview-in: preview-in 0.2s ease-out;
+
+  @keyframes preview-in {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+  }
 }
 
 body {
@@ -37,4 +64,13 @@ body {
 
 canvas {
   display: block;
+}
+
+/* Turns off the Moves panel's motion for people who ask their system for less of it */
+@media (prefers-reduced-motion: reduce) {
+  .moves-panel,
+  .moves-panel * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

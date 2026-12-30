@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { FightScene } from './scene/FightScene.jsx';
 import { Logo } from './interface/Logo.jsx';
+import { MovesPanel } from './interface/MovesPanel.jsx';
 import { TopBar } from './interface/TopBar.jsx';
 
 // Puts the interface on top of the 3D view
 export function App() {
   // 'orthodox' or 'southpaw'
   const [stance, setStance] = useState('orthodox');
+  // The moves in order, such as [{ id: 1, name: 'Jab' }, { id: 2, name: 'Cross' }]
+  const [sequence, setSequence] = useState([]);
 
   function flipStance() {
     setStance(stance === 'orthodox' ? 'southpaw' : 'orthodox');
@@ -21,6 +24,8 @@ export function App() {
         <Logo />
         <TopBar stance={stance} onFlipStance={flipStance} />
       </div>
+
+      <MovesPanel sequence={sequence} onSequenceChange={setSequence} />
     </>
   );
 }
