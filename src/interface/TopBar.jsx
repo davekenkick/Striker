@@ -1,6 +1,6 @@
 import { ActionButton } from './ActionButton.jsx';
 
-export function TopBar() {
+export function TopBar({ stance, onFlipStance }) {
   const bracketStyle = 'absolute size-3.5 border-bracket';
 
   return (
@@ -14,12 +14,12 @@ export function TopBar() {
 
       <div className="mr-3">
         <p className="font-body text-[20.5px] leading-tight text-label">Fighter A stance</p>
-        <p className="font-heading text-[38px] leading-none font-bold text-heading">
-          ORTHODOX
+        <p className="font-heading text-[38px] leading-none font-bold text-heading uppercase">
+          {stance}
         </p>
       </div>
 
-      <ActionButton icon="⇄" label="Flip Stance" />
+      <ActionButton icon="⇄" label="Flip Stance" onClick={onFlipStance} />
       <ActionButton icon="+" label="Create Opponent" isDashed />
     </section>
   );

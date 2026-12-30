@@ -1,10 +1,11 @@
 // A red button with an icon. isDashed gives it a dashed border.
-export function ActionButton({ icon, label, isDashed = false }) {
+export function ActionButton({ icon, label, onClick, isDashed = false }) {
   const borderStyle = isDashed ? 'border-dashed' : 'border-solid';
 
   return (
     <button
       type="button"
+      onClick={onClick}
       className={`group relative flex h-14 cursor-pointer items-center gap-3.5 overflow-hidden border border-accent-line bg-accent/12 pr-24 pl-2.5 font-body text-[21.5px] font-semibold text-white hover:border-white hover:bg-panel focus-visible:border-white focus-visible:bg-panel focus-visible:outline-hidden ${borderStyle}`}
     >
       {/* The stripes that slide in on hover. The pr-24 above leaves room for them */}

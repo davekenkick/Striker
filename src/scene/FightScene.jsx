@@ -17,7 +17,7 @@ const cameraSettings = {
 };
 
 // The 3D view, filling the whole window
-export function FightScene() {
+export function FightScene({ stance }) {
   return (
     <div className="fixed inset-0">
       {/* flat turns off React Three Fiber's automatic color adjustment */}
@@ -26,7 +26,7 @@ export function FightScene() {
 
         {/* Shows the rest of the scene while the fighter downloads */}
         <Suspense>
-          <Fighter position={[0, 0, -1]} />
+          <Fighter position={[0, 0, -1]} stance={stance} />
         </Suspense>
 
         {/* Lets the mouse orbit, zoom and pan */}

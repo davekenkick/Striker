@@ -1,17 +1,25 @@
+import { useState } from 'react';
 import { FightScene } from './scene/FightScene.jsx';
 import { Logo } from './interface/Logo.jsx';
 import { TopBar } from './interface/TopBar.jsx';
 
 // Puts the interface on top of the 3D view
 export function App() {
+  // 'orthodox' or 'southpaw'
+  const [stance, setStance] = useState('orthodox');
+
+  function flipStance() {
+    setStance(stance === 'orthodox' ? 'southpaw' : 'orthodox');
+  }
+
   return (
     <>
-      <FightScene />
+      <FightScene stance={stance} />
 
       {/* pointer-events-none lets the mouse reach the 3D view around the bar */}
       <div className="pointer-events-none fixed inset-x-0 top-0 px-3.5 pt-2.5">
         <Logo />
-        <TopBar />
+        <TopBar stance={stance} onFlipStance={flipStance} />
       </div>
     </>
   );
