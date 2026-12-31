@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { MotionConfig } from 'motion/react';
 import { MoveButton } from './MoveButton.jsx';
 import { MoveSequence } from './MoveSequence.jsx';
-import { settleMove, slideMoves } from './moveAnimations.js';
 
 const punches = ['Jab', 'Cross'];
 
@@ -12,7 +11,6 @@ export function MovesPanel({ sequence, onSequenceChange }) {
   const [draggedMove, setDraggedMove] = useState(null);
   // Where the dragged move would land, or null when it isn't over the drop area
   const [previewIndex, setPreviewIndex] = useState(null);
-  const sequenceRef = useRef(null);
   const nextMoveId = useRef(1);
   const liftTimer = useRef(null);
 
@@ -24,14 +22,11 @@ export function MovesPanel({ sequence, onSequenceChange }) {
   }
 
   function addMove(name) {
-    const newSequence = [...sequence, createMove(name)];
-    slideMoves(sequenceRef.current, () => onSequenceChange(newSequence));
-    settleMove(sequenceRef.current, newSequence.length - 1);
+    onSequenceChange([...sequence, createMove(name)]);
   }
 
   function removeMove(removedMove) {
-    const newSequence = sequence.filter((move) => move.id !== removedMove.id);
-    slideMoves(sequenceRef.current, () => onSequenceChange(newSequence));
+    onSequenceChange(sequence.filter((move) => move.id !== removedMove.id));
   }
 
   function clearSequence() {
@@ -43,45 +38,28 @@ export function MovesPanel({ sequence, onSequenceChange }) {
 
     // Waits a moment, because the browser cancels a drag if its button is hidden right away
     liftTimer.current = setTimeout(() => {
-      // Hides the move right away, so the others close the gap, then slide apart for the preview
-      flushSync(() => setDraggedMove(move));
+      setDraggedMove(move);
 
       const index = sequence.indexOf(move);
       const isInSequence = index !== -1;
-      if (isInSequence) showPreview(index);
+      if (isInSequence) setPreviewIndex(index);
     }, 0);
-  }
-
-  function showPreview(index) {
-    if (index === previewIndex) return;
-    slideMoves(sequenceRef.current, () => setPreviewIndex(index));
-  }
-
-  function hidePreview() {
-    slideMoves(sequenceRef.current, () => setPreviewIndex(null));
   }
 
   function dropMove() {
     const newSequence = sequence.filter((move) => move.id !== draggedMove.id);
     newSequence.splice(previewIndex, 0, draggedMove);
 
-    slideMoves(sequenceRef.current, () => {
-      onSequenceChange(newSequence);
-      setDraggedMove(null);
-      setPreviewIndex(null);
-    });
-    settleMove(sequenceRef.current, previewIndex);
+    onSequenceChange(newSequence);
+    setDraggedMove(null);
+    setPreviewIndex(null);
   }
 
   // Runs after every drag. If the move wasn't dropped, everything slides back.
   function endDrag() {
     clearTimeout(liftTimer.current);
-    if (!draggedMove) return;
-
-    slideMoves(sequenceRef.current, () => {
-      setDraggedMove(null);
-      setPreviewIndex(null);
-    });
+    setDraggedMove(null);
+    setPreviewIndex(null);
   }
 
   // When closed, only the 32px tall tab shows
@@ -107,19 +85,21 @@ export function MovesPanel({ sequence, onSequenceChange }) {
           Moves
         </h2>
 
-        <MoveSequence
-          sequence={sequence}
-          sequenceRef={sequenceRef}
-          draggedMove={draggedMove}
-          previewIndex={previewIndex}
-          onRemoveMove={removeMove}
-          onClear={clearSequence}
-          onDragStart={startDrag}
-          onDragEnd={endDrag}
-          onShowPreview={showPreview}
-          onHidePreview={hidePreview}
-          onDrop={dropMove}
-        />
+        {/* reducedMotion="user" turns off sliding for people who ask their system for less motion */}
+        <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: 'easeOut' }}>
+          <MoveSequence
+            sequence={sequence}
+            draggedMove={draggedMove}
+            previewIndex={previewIndex}
+            onRemoveMove={removeMove}
+            onClear={clearSequence}
+            onDragStart={startDrag}
+            onDragEnd={endDrag}
+            onShowPreview={setPreviewIndex}
+            onHidePreview={() => setPreviewIndex(null)}
+            onDrop={dropMove}
+          />
+        </MotionConfig>
 
         <div className="flex flex-wrap items-start gap-3.5 border border-moves-line p-3.5">
           <section className="border border-moves-line bg-move-group px-3.5 pt-3 pb-3.5">

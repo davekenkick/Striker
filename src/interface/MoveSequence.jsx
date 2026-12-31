@@ -1,12 +1,10 @@
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { MoveButton, MovePreview } from './MoveButton.jsx';
-import { findVisibleButtons } from './moveAnimations.js';
 
 // The drop area with the moves in order. previewIndex is where the dragged move
 // would land, or null when it isn't over the drop area.
 export function MoveSequence({
   sequence,
-  sequenceRef,
   draggedMove,
   previewIndex,
   onRemoveMove,
@@ -17,6 +15,7 @@ export function MoveSequence({
   onHidePreview,
   onDrop,
 }) {
+  const sequenceRef = useRef(null);
   const isDraggedOver = previewIndex !== null;
   const visibleMoves = sequence.filter((move) => move.id !== draggedMove?.id);
   const isEmpty = visibleMoves.length === 0 && !isDraggedOver;
@@ -86,6 +85,9 @@ export function MoveSequence({
                 name={move.name}
                 number={number}
                 hidden={isDragged}
+                layout
+                initial={{ scale: 1.08 }}
+                animate={{ scale: isDragged ? 1.08 : 1 }}
                 aria-label={`Remove ${move.name}`}
                 onClick={() => onRemoveMove(move)}
                 onDragStart={(event) => onDragStart(event, move)}
@@ -107,7 +109,8 @@ export function MoveSequence({
 
 // Finds which move the mouse is in front of, including on wrapped rows
 function findInsertIndex(event, sequenceElement) {
-  const buttons = findVisibleButtons(sequenceElement);
+  // Leaves out the dragged move, which is hidden
+  const buttons = [...sequenceElement.querySelectorAll('button:not([hidden])')];
   if (buttons.length === 0) return 0;
 
   const sequenceBox = sequenceElement.getBoundingClientRect();

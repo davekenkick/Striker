@@ -1,3 +1,5 @@
+import { motion } from 'motion/react';
+
 const sequenceLayout = 'flex items-center gap-3 py-2 pr-4.5 pl-2';
 
 // One move. In the sequence it has a number, in the Punches group it doesn't.
@@ -6,7 +8,7 @@ export function MoveButton({ name, number, ...buttonProps }) {
   const layout = hasNumber ? sequenceLayout : 'px-5.5 py-3';
 
   return (
-    <button
+    <motion.button
       type="button"
       draggable
       className={`cursor-grab border border-move-line bg-move text-[18px] font-semibold hover:bg-move-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${layout}`}
@@ -14,7 +16,7 @@ export function MoveButton({ name, number, ...buttonProps }) {
     >
       {hasNumber && <MoveNumber number={number} />}
       {name}
-    </button>
+    </motion.button>
   );
 }
 
