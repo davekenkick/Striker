@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
+import { moves } from '../moves.js';
 import { MoveButton } from './MoveButton.jsx';
 import { MoveSequence } from './MoveSequence.jsx';
 
-const punches = ['Jab', 'Cross'];
+// Every move is a punch so far
+const punches = Object.keys(moves);
 
 // The bottom panel, where you put moves in order
-export function MovesPanel({ sequence, onSequenceChange }) {
+export function MovesPanel({ sequence, isPlaying, onSequenceChange, onPlay }) {
   const [isOpen, setIsOpen] = useState(true);
   const [draggedMove, setDraggedMove] = useState(null);
   // Where the dragged move would land, or null when it isn't over the drop area
@@ -65,6 +67,7 @@ export function MovesPanel({ sequence, onSequenceChange }) {
   // When closed, only the 32px tall tab shows
   const panelPosition = isOpen ? 'translate-y-0' : 'translate-y-[calc(100%-32px)]';
   const bodyVisibility = isOpen ? 'visible' : 'invisible';
+  const contentOpacity = isPlaying ? 'opacity-50' : 'opacity-100';
   const bracketStyle = 'absolute -top-1 size-4 border-t-2 border-moves-text';
 
   return (
@@ -81,43 +84,50 @@ export function MovesPanel({ sequence, onSequenceChange }) {
         <span className={`${bracketStyle} left-0 border-l-2`} />
         <span className={`${bracketStyle} right-0 border-r-2`} />
 
-        <h2 className="border border-moves-line p-2.5 text-center font-athletic text-[36px] leading-none">
-          Moves
-        </h2>
+        {/* inert blocks clicks, drags and the keyboard, which locks the sequence while it plays */}
+        <div
+          inert={isPlaying}
+          className={`flex flex-col gap-3.5 [transition:opacity_0.2s] ${contentOpacity}`}
+        >
+          <h2 className="border border-moves-line p-2.5 text-center font-athletic text-[36px] leading-none">
+            Moves
+          </h2>
 
-        {/* reducedMotion="user" turns off sliding for people who ask their system for less motion */}
-        <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: 'easeOut' }}>
-          <MoveSequence
-            sequence={sequence}
-            draggedMove={draggedMove}
-            previewIndex={previewIndex}
-            onRemoveMove={removeMove}
-            onClear={clearSequence}
-            onDragStart={startDrag}
-            onDragEnd={endDrag}
-            onShowPreview={setPreviewIndex}
-            onHidePreview={() => setPreviewIndex(null)}
-            onDrop={dropMove}
-          />
-        </MotionConfig>
+          {/* reducedMotion="user" turns off sliding for people who ask their system for less motion */}
+          <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: 'easeOut' }}>
+            <MoveSequence
+              sequence={sequence}
+              draggedMove={draggedMove}
+              previewIndex={previewIndex}
+              onPlay={onPlay}
+              onRemoveMove={removeMove}
+              onClear={clearSequence}
+              onDragStart={startDrag}
+              onDragEnd={endDrag}
+              onShowPreview={setPreviewIndex}
+              onHidePreview={() => setPreviewIndex(null)}
+              onDrop={dropMove}
+            />
+          </MotionConfig>
 
-        <div className="flex flex-wrap items-start gap-3.5 border border-moves-line p-3.5">
-          <section className="border border-moves-line bg-move-group px-3.5 pt-3 pb-3.5">
-            <h3 className="mb-2.5 font-athletic text-[22px] leading-none text-moves-text">
-              Punches
-            </h3>
-            <div className="flex flex-wrap gap-2.5">
-              {punches.map((name) => (
-                <MoveButton
-                  key={name}
-                  name={name}
-                  onClick={() => addMove(name)}
-                  onDragStart={(event) => startDrag(event, createMove(name))}
-                  onDragEnd={endDrag}
-                />
-              ))}
-            </div>
-          </section>
+          <div className="flex flex-wrap items-start gap-3.5 border border-moves-line p-3.5">
+            <section className="border border-moves-line bg-move-group px-3.5 pt-3 pb-3.5">
+              <h3 className="mb-2.5 font-athletic text-[22px] leading-none text-moves-text">
+                Punches
+              </h3>
+              <div className="flex flex-wrap gap-2.5">
+                {punches.map((name) => (
+                  <MoveButton
+                    key={name}
+                    name={name}
+                    onClick={() => addMove(name)}
+                    onDragStart={(event) => startDrag(event, createMove(name))}
+                    onDragEnd={endDrag}
+                  />
+                ))}
+              </div>
+            </section>
+          </div>
         </div>
       </div>
     </div>

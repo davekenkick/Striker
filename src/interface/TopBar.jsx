@@ -1,6 +1,6 @@
 import { ActionButton } from './ActionButton.jsx';
 
-export function TopBar({ stance, onFlipStance }) {
+export function TopBar({ stance, isPlaying, onFlipStance }) {
   const bracketStyle = 'absolute size-3.5 border-bracket';
 
   return (
@@ -20,7 +20,13 @@ export function TopBar({ stance, onFlipStance }) {
         </p>
       </div>
 
-      <ActionButton icon="⇄" label="Flip Stance" onClick={onFlipStance} />
+      {/* Flipping during a combo would cut a move off halfway */}
+      <ActionButton
+        icon="⇄"
+        label="Flip Stance"
+        onClick={onFlipStance}
+        isDisabled={isPlaying}
+      />
       <ActionButton icon="+" label="Create Opponent" isDashed />
     </section>
   );

@@ -3,12 +3,17 @@
 # Only this direction is animated. The export script mirrors it for the way back.
 #
 # Run it from the project folder:
-#   blender --background blender/fighter/fighter.blend --python blender/fighter/add_switch_step.py
+#   blender --background blender/fighter/fighter.blend --python blender/fighter/animations/add_switch_step.py
 
 import sys
+from pathlib import Path
 
 import bpy
 from mathutils import Vector
+
+# Blender doesn't look for posing.py next to this script unless it's told to
+sys.path.append(str(Path(__file__).resolve().parent))
+import posing
 
 ANIMATION_NAME = "switch_step"
 
@@ -23,13 +28,6 @@ STEP_HEIGHT = 0.07
 HIPS_SHIFT = Vector((0, -0.06, -0.01))
 
 
-def read_pose(rig):
-    return {
-        bone.name: (bone.location.copy(), bone.rotation_quaternion.copy())
-        for bone in rig.pose.bones
-    }
-
-
 def mirror_pose(pose):
     """Gives each bone the mirrored position and rotation of the bone on the other side."""
     mirrored_pose = {}
@@ -42,14 +40,6 @@ def mirror_pose(pose):
         mirrored_rotation.z *= -1
         mirrored_pose[bone_name] = (mirrored_location, mirrored_rotation)
     return mirrored_pose
-
-
-def save_bone(rig, bone_name, frame, location, rotation):
-    bone = rig.pose.bones[bone_name]
-    bone.location = location
-    bone.rotation_quaternion = rotation
-    bone.keyframe_insert("location", frame=frame)
-    bone.keyframe_insert("rotation_quaternion", frame=frame)
 
 
 def move_in_world(rig, bone_name, location, world_offset):
@@ -68,9 +58,9 @@ def add_step(rig, foot_name, start_pose, end_pose, lift_off, landing):
     middle_rotation = start_rotation.slerp(end_rotation, 0.5)
     middle_frame = (lift_off + landing) / 2
 
-    save_bone(rig, foot_name, lift_off, start_location, start_rotation)
-    save_bone(rig, foot_name, middle_frame, raised_location, middle_rotation)
-    save_bone(rig, foot_name, landing, end_location, end_rotation)
+    posing.save_bone(rig, foot_name, lift_off, start_location, start_rotation)
+    posing.save_bone(rig, foot_name, middle_frame, raised_location, middle_rotation)
+    posing.save_bone(rig, foot_name, landing, end_location, end_rotation)
 
 
 def shift_hips(rig, start_pose, end_pose):
@@ -80,29 +70,20 @@ def shift_hips(rig, start_pose, end_pose):
     middle_location = start_location.lerp(end_location, 0.5)
     shifted_location = move_in_world(rig, "hips", middle_location, HIPS_SHIFT)
     middle_rotation = start_rotation.slerp(end_rotation, 0.5)
-    save_bone(rig, "hips", REAR_FOOT_LANDS, shifted_location, middle_rotation)
+    posing.save_bone(rig, "hips", REAR_FOOT_LANDS, shifted_location, middle_rotation)
 
 
 def main():
-    if ANIMATION_NAME in bpy.data.actions:
-        sys.exit(f"{ANIMATION_NAME} already exists. Adding it again would erase your changes, so nothing was changed.")
-
+    posing.stop_if_exists(ANIMATION_NAME)
     rig = bpy.data.objects["fighter"]
-    stance = bpy.data.actions["stance"]
-    rig.animation_data.action = stance
-    bpy.context.scene.frame_set(1)
+    posing.show_stance(rig)
 
-    orthodox_pose = read_pose(rig)
+    orthodox_pose = posing.read_pose(rig)
     southpaw_pose = mirror_pose(orthodox_pose)
 
-    animation = bpy.data.actions.new(ANIMATION_NAME)
-    # Keeps the animation in the file even when another one is being edited
-    animation.use_fake_user = True
-    rig.animation_data.action = animation
-
-    for bone_name in orthodox_pose:
-        save_bone(rig, bone_name, START, *orthodox_pose[bone_name])
-        save_bone(rig, bone_name, END, *southpaw_pose[bone_name])
+    posing.create_animation(rig, ANIMATION_NAME)
+    posing.save_pose(rig, orthodox_pose, START)
+    posing.save_pose(rig, southpaw_pose, END)
 
     # The feet take turns, so one is always on the ground
     add_step(rig, "handle_foot_R", orthodox_pose, southpaw_pose, lift_off=START, landing=REAR_FOOT_LANDS)
@@ -110,9 +91,7 @@ def main():
     shift_hips(rig, orthodox_pose, southpaw_pose)
 
     # Leaves the file showing the stance, as it did before
-    rig.animation_data.action = stance
-    bpy.context.scene.frame_set(1)
-
+    posing.show_stance(rig)
     bpy.ops.wm.save_mainfile()
     print(f"Added {ANIMATION_NAME} to {bpy.data.filepath}")
 

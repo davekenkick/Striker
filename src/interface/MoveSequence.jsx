@@ -7,6 +7,7 @@ export function MoveSequence({
   sequence,
   draggedMove,
   previewIndex,
+  onPlay,
   onRemoveMove,
   onClear,
   onDragStart,
@@ -20,6 +21,8 @@ export function MoveSequence({
   const visibleMoves = sequence.filter((move) => move.id !== draggedMove?.id);
   const isEmpty = visibleMoves.length === 0 && !isDraggedOver;
   const background = isDraggedOver ? 'bg-drop-area-over' : 'bg-drop-area';
+  const buttonStyle =
+    'cursor-pointer border px-3.5 py-1.5 text-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
   const preview = isDraggedOver && (
     <MovePreview name={draggedMove.name} number={previewIndex + 1} />
@@ -57,13 +60,23 @@ export function MoveSequence({
       onDrop={handleDrop}
       className={`flex min-h-[200px] flex-col border border-dashed border-move-line p-3 [transition:background_0.2s] ${background}`}
     >
-      <button
-        type="button"
-        onClick={onClear}
-        className="cursor-pointer self-end border border-moves-line bg-moves-panel px-3.5 py-1.5 text-[16px] font-semibold text-moves-text hover:border-moves-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        Clear sequence
-      </button>
+      <div className="flex gap-2.5 self-end">
+        <button
+          type="button"
+          onClick={onPlay}
+          disabled={sequence.length === 0}
+          className={`border-moves-red bg-moves-red text-white hover:border-white disabled:pointer-events-none disabled:opacity-50 ${buttonStyle}`}
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          onClick={onClear}
+          className={`border-moves-line bg-moves-panel text-moves-text hover:border-moves-text ${buttonStyle}`}
+        >
+          Clear sequence
+        </button>
+      </div>
 
       <div
         ref={sequenceRef}
