@@ -23,6 +23,8 @@
   --color-label: #8fa3b1;
   --color-accent: #b81f36;
   --color-accent-line: #7e3542;
+  --color-glitch-red: #ff2d4a;
+  --color-glitch-blue: #2d7dff;
 
   --background-image-stripes: repeating-linear-gradient(
     135deg,
@@ -41,7 +43,6 @@
   --color-tab-arrow: #d93a53;
   --color-drop-area: #14090c;
   --color-drop-area-over: #1c0b10;
-  --color-move-group: #12151a;
   --color-move: #241015;
   --color-move-hover: #3a1520;
   --color-move-line: #8a2235;

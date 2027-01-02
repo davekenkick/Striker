@@ -13,9 +13,9 @@ export function TopBar({ stance, isPlaying, onFlipStance }) {
       <span className={`${bracketStyle} -right-px -bottom-1.5 border-r-2 border-b-2`} />
 
       {/* The fixed width fits the longest stance, so the buttons stay put when it changes */}
-      <div className="mr-3 w-64 shrink-0">
-        <p className="font-body text-[20.5px] leading-tight text-label">Fighter A stance</p>
-        <p className="font-athletic text-[38px] leading-none text-heading">
+      <div className="mr-1 w-60 shrink-0">
+        <p className="font-body text-[20px] leading-tight text-label mb-2">Fighter A stance</p>
+        <p className="font-athletic text-[23px] leading-none text-heading mt-2">
           {stance}
         </p>
       </div>

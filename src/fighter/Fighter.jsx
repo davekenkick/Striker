@@ -15,7 +15,7 @@ export function Fighter({ position, stance, sequence, isPlaying, onSequenceEnd }
   const animationsWithCopies = useMemo(() => addCopies(animations), [animations]);
   // Also moves the animation forward every frame
   const { actions, mixer } = useAnimations(animationsWithCopies, model);
-  mixer.timeScale = 0.25; // ADJUST SPEED FOR TESTING!
+  mixer.timeScale = 1; // ADJUST SPEED FOR TESTING!
   const currentAction = useRef(null);
   // The position in the sequence of the move that starts next
   const nextIndex = useRef(0);

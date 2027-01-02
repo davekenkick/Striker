@@ -1,15 +1,14 @@
 import { useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { moves } from '../moves.js';
+import { CategoryPicker } from './CategoryPicker.jsx';
 import { MoveButton } from './MoveButton.jsx';
 import { MoveSequence } from './MoveSequence.jsx';
-
-// Every move is a punch so far
-const punches = Object.keys(moves);
 
 // The bottom panel, where you put moves in order
 export function MovesPanel({ sequence, isPlaying, onSequenceChange, onPlay }) {
   const [isOpen, setIsOpen] = useState(true);
+  const [activeCategory, setActiveCategory] = useState('Punches');
   const [draggedMove, setDraggedMove] = useState(null);
   // Where the dragged move would land, or null when it isn't over the drop area
   const [previewIndex, setPreviewIndex] = useState(null);
@@ -64,6 +63,10 @@ export function MovesPanel({ sequence, isPlaying, onSequenceChange, onPlay }) {
     setPreviewIndex(null);
   }
 
+  const categoryMoves = Object.keys(moves).filter(
+    (name) => moves[name].category === activeCategory,
+  );
+
   // When closed, only the 32px tall tab shows
   const panelPosition = isOpen ? 'translate-y-0' : 'translate-y-[calc(100%-32px)]';
   const bodyVisibility = isOpen ? 'visible' : 'invisible';
@@ -78,7 +81,7 @@ export function MovesPanel({ sequence, isPlaying, onSequenceChange, onPlay }) {
       <PanelTab isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
 
       <div
-        className={`pointer-events-auto relative flex flex-col gap-3.5 border-t border-moves-line bg-moves-panel px-6 pt-5.5 pb-6.5 [transition:visibility_0.25s] ${bodyVisibility}`}
+        className={`pointer-events-auto relative flex flex-col gap-3.5 border-t border-moves-line bg-moves-panel px-6 py-3 [transition:visibility_0.25s] ${bodyVisibility}`}
       >
         {/* The two corner brackets */}
         <span className={`${bracketStyle} left-0 border-l-2`} />
@@ -87,36 +90,26 @@ export function MovesPanel({ sequence, isPlaying, onSequenceChange, onPlay }) {
         {/* inert blocks clicks, drags and the keyboard, which locks the sequence while it plays */}
         <div
           inert={isPlaying}
-          className={`flex flex-col gap-3.5 [transition:opacity_0.2s] ${contentOpacity}`}
+          className={`flex flex-col gap-2 [transition:opacity_0.2s] ${contentOpacity}`}
         >
-          <h2 className="border border-moves-line p-2.5 text-center font-athletic text-[36px] leading-none">
+          <h2 className="border border-moves-line p-1.5 text-center font-athletic text-[24px] leading-none">
             Moves
           </h2>
 
-          {/* reducedMotion="user" turns off sliding for people who ask their system for less motion */}
-          <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: 'easeOut' }}>
-            <MoveSequence
-              sequence={sequence}
-              draggedMove={draggedMove}
-              previewIndex={previewIndex}
-              onPlay={onPlay}
-              onRemoveMove={removeMove}
-              onClear={clearSequence}
-              onDragStart={startDrag}
-              onDragEnd={endDrag}
-              onShowPreview={setPreviewIndex}
-              onHidePreview={() => setPreviewIndex(null)}
-              onDrop={dropMove}
-            />
-          </MotionConfig>
+          {/* The moves to pick from on the left, the sequence on the right */}
+          <div className="flex min-h-[180px] gap-2">
+            <div className="w-[34%] border border-moves-line px-3.5 py-3">
+              <CategoryPicker
+                activeCategory={activeCategory}
+                onCategoryChange={setActiveCategory}
+              />
 
-          <div className="flex flex-wrap items-start gap-3.5 border border-moves-line p-3.5">
-            <section className="border border-moves-line bg-move-group px-3.5 pt-3 pb-3.5">
-              <h3 className="mb-2.5 font-athletic text-[22px] leading-none text-moves-text">
-                Punches
-              </h3>
-              <div className="flex flex-wrap gap-2.5">
-                {punches.map((name) => (
+              <div className="mt-3.5 flex flex-wrap gap-2.5">
+                {categoryMoves.length === 0 && (
+                  <span className="text-[16px] text-moves-hint">No moves here yet</span>
+                )}
+
+                {categoryMoves.map((name) => (
                   <MoveButton
                     key={name}
                     name={name}
@@ -126,7 +119,24 @@ export function MovesPanel({ sequence, isPlaying, onSequenceChange, onPlay }) {
                   />
                 ))}
               </div>
-            </section>
+            </div>
+
+            {/* reducedMotion="user" turns off sliding for people who ask their system for less motion */}
+            <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: 'easeOut' }}>
+              <MoveSequence
+                sequence={sequence}
+                draggedMove={draggedMove}
+                previewIndex={previewIndex}
+                onPlay={onPlay}
+                onRemoveMove={removeMove}
+                onClear={clearSequence}
+                onDragStart={startDrag}
+                onDragEnd={endDrag}
+                onShowPreview={setPreviewIndex}
+                onHidePreview={() => setPreviewIndex(null)}
+                onDrop={dropMove}
+              />
+            </MotionConfig>
           </div>
         </div>
       </div>

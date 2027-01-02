@@ -58,7 +58,7 @@ export function MoveSequence({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`flex min-h-[200px] flex-col border border-dashed border-move-line p-3 [transition:background_0.2s] ${background}`}
+      className={`flex flex-1 flex-col border border-dashed border-move-line p-2 [transition:background_0.2s] ${background}`}
     >
       <div className="flex gap-2.5 self-end">
         <button
@@ -78,9 +78,10 @@ export function MoveSequence({
         </button>
       </div>
 
+      {/* The min height fits one row, so the panel doesn't grow when the first move is added */}
       <div
         ref={sequenceRef}
-        className="relative flex flex-1 flex-wrap content-center items-center justify-center gap-3 px-1.5 py-2"
+        className="relative flex min-h-[62px] flex-1 flex-wrap content-center items-center justify-center gap-3 px-1.5 py-2"
       >
         {isEmpty && <span className="text-[18px] text-moves-text">Drag moves here</span>}
 

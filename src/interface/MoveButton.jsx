@@ -2,10 +2,10 @@ import { motion } from 'motion/react';
 
 const sequenceLayout = 'flex items-center gap-3 py-2 pr-4.5 pl-2';
 
-// One move. In the sequence it has a number, in the Punches group it doesn't.
+// One move. In the sequence it has a number, under its category it doesn't.
 export function MoveButton({ name, number, ...buttonProps }) {
   const hasNumber = number !== undefined;
-  const layout = hasNumber ? sequenceLayout : 'px-5.5 py-3';
+  const layout = hasNumber ? sequenceLayout : 'px-5.5 py-1.5';
 
   return (
     <motion.button
