@@ -102,6 +102,26 @@ def turn_guard_arm(rig, side, chest_in_guard, fist_follow):
     move_handle(fist, fist_position, moved_fist.to_3x3())
 
 
+def pivot_foot(rig, side, foot_in_guard, toes_position, turn, heel_lift):
+    """Turns the foot and lifts its heel, by these degrees. Its toes stay in place on the ground."""
+    turn_rotation = Matrix.Rotation(math.radians(turn), 4, "Z")
+    # Negative, because the axis across the foot points to the fighter's right
+    across_foot = foot_in_guard.col[0].to_3d()
+    lift_rotation = Matrix.Rotation(math.radians(-heel_lift), 4, across_foot)
+    move_toes_to_center = Matrix.Translation(-toes_position)
+    move_toes_back = Matrix.Translation(toes_position)
+
+    pivoted_foot = move_toes_back @ turn_rotation @ lift_rotation @ move_toes_to_center @ foot_in_guard
+    move_handle(rig.pose.bones[f"handle_foot_{side}"], pivoted_foot.translation, pivoted_foot.to_3x3())
+
+
+def save_half_pivot(rig, side, foot_in_guard, toes_position, turn, heel_lift, frame):
+    """Saves the foot halfway through its pivot, because its toes would slide on the ground without it."""
+    pivot_foot(rig, side, foot_in_guard, toes_position, turn / 2, heel_lift / 2)
+    foot = rig.pose.bones[f"handle_foot_{side}"]
+    save_bone(rig, foot.name, frame, foot.location.copy(), foot.rotation_quaternion.copy())
+
+
 def keep_fist_from_rolling(rig, side, fist_in_guard, frame):
     """Points the fist along the forearm at this frame, without rolling it."""
     bpy.context.scene.frame_set(frame)

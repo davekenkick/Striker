@@ -19,6 +19,7 @@ EXPORTED_NAMES = {
     "switch_step": ("switch_to_southpaw", "switch_to_orthodox"),
     "jab": ("jab_orthodox", "jab_southpaw"),
     "cross": ("cross_orthodox", "cross_southpaw"),
+    "lead_hook": ("lead_hook_orthodox", "lead_hook_southpaw"),
 }
 
 

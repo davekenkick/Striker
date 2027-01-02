@@ -14,7 +14,8 @@ export function Fighter({ position, stance, sequence, isPlaying, onSequenceEnd }
   const { scene: model, animations } = useGLTF('/models/fighter.glb');
   const animationsWithCopies = useMemo(() => addCopies(animations), [animations]);
   // Also moves the animation forward every frame
-  const { actions } = useAnimations(animationsWithCopies, model);
+  const { actions, mixer } = useAnimations(animationsWithCopies, model);
+  mixer.timeScale = 0.25; // ADJUST SPEED FOR TESTING!
   const currentAction = useRef(null);
   // The position in the sequence of the move that starts next
   const nextIndex = useRef(0);
@@ -58,22 +59,29 @@ export function Fighter({ position, stance, sequence, isPlaying, onSequenceEnd }
       : isFinished;
 
     if (canStart) {
-      startMove(nextMove);
+      startMove(nextMove, previousMove);
       nextIndex.current += 1;
     }
   });
 
-  // Blends the rest of the current animation into the move
-  function startMove(move) {
+  // Blends the rest of the current animation into the move.
+  // previousMove is undefined for the first move in the sequence.
+  function startMove(move, previousMove) {
+    const { animation, side, windUpEnd } = moves[move.name];
     const previousAction = currentAction.current;
     const secondsLeft = previousAction.getClip().duration - previousAction.time;
 
     // An animation can't blend into itself, so a repeated move plays its copy
-    const actionName = `${moves[move.name].animation}_${stance}`;
+    const actionName = `${animation}_${stance}`;
     const isRepeated = previousAction === actions[actionName];
     const nextAction = isRepeated ? actions[`${actionName}_copy`] : actions[actionName];
 
     playOnce(nextAction);
+
+    // A strike from the other side leaves this side already pulled back
+    const isPulledBack = previousMove && moves[previousMove.name].side !== side;
+    if (windUpEnd && isPulledBack) nextAction.time = windUpEnd;
+
     previousAction.crossFadeTo(nextAction, secondsLeft);
     currentAction.current = nextAction;
   }

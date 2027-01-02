@@ -5,7 +5,7 @@ export function TopBar({ stance, isPlaying, onFlipStance }) {
 
   return (
     // pointer-events-auto makes the bar clickable (App.jsx turns clicks off around it)
-    <section className="pointer-events-auto relative mt-5 flex items-end gap-6 border border-panel-line bg-panel px-6 py-5">
+    <section className="pointer-events-auto relative flex grow items-end gap-6 border border-panel-line bg-panel px-6 py-5">
       {/* The four corner brackets */}
       <span className={`${bracketStyle} -top-1.5 -left-px border-t-2 border-l-2`} />
       <span className={`${bracketStyle} -top-1.5 -right-px border-t-2 border-r-2`} />

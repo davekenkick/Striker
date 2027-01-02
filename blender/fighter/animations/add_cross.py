@@ -5,7 +5,6 @@
 # Run it from the project folder:
 #   blender --background blender/fighter/fighter.blend --python blender/fighter/animations/add_cross.py
 
-import math
 import sys
 from pathlib import Path
 
@@ -62,26 +61,6 @@ KNEE_HANDLE_POSITION = Vector((-0.25, -0.90, 0.45))
 PUNCHING_ARM = ("shoulder_R", "handle_hand_R", "handle_elbow_R")
 
 
-def pivot_rear_foot(rig, foot_in_guard, amount):
-    """Turns the foot and lifts its heel. Amount is 0 in the guard and 1 when the punch lands."""
-    turn = Matrix.Rotation(math.radians(FOOT_TURN * amount), 4, "Z")
-    # Negative, because the axis across the foot points to the fighter's right
-    across_foot = foot_in_guard.col[0].to_3d()
-    lift = Matrix.Rotation(math.radians(-HEEL_LIFT * amount), 4, across_foot)
-    move_toes_to_center = Matrix.Translation(-REAR_TOES_POSITION)
-    move_toes_back = Matrix.Translation(REAR_TOES_POSITION)
-
-    pivoted_foot = move_toes_back @ turn @ lift @ move_toes_to_center @ foot_in_guard
-    posing.move_handle(rig.pose.bones["handle_foot_R"], pivoted_foot.translation, pivoted_foot.to_3x3())
-
-
-def keep_toes_planted(rig, foot_in_guard, frame):
-    """Saves the foot halfway through its pivot, because its toes would slide on the ground without it."""
-    foot = rig.pose.bones["handle_foot_R"]
-    pivot_rear_foot(rig, foot_in_guard, amount=0.5)
-    posing.save_bone(rig, foot.name, frame, foot.location.copy(), foot.rotation_quaternion.copy())
-
-
 def pose_extended_cross(rig, foot_in_guard):
     chest_in_guard = rig.pose.bones["chest"].matrix.copy()
     hips = rig.pose.bones["hips"]
@@ -90,7 +69,7 @@ def pose_extended_cross(rig, foot_in_guard):
         posing.turn_bone(rig, bone_name, degrees)
     posing.turn_guard_arm(rig, "L", chest_in_guard, LEAD_FIST_FOLLOW)
 
-    pivot_rear_foot(rig, foot_in_guard, amount=1)
+    posing.pivot_foot(rig, "R", foot_in_guard, REAR_TOES_POSITION, FOOT_TURN, HEEL_LIFT)
     posing.place_handle(rig, "handle_knee_R", KNEE_HANDLE_POSITION, turn=0)
 
     posing.raise_shoulder(rig, "R", SHOULDER_RAISE)
@@ -126,8 +105,8 @@ def main():
     posing.save_pose(rig, guard_pose, END)
     posing.keep_fist_from_rolling(rig, "R", fist_in_guard, FIST_STARTS_ROLLING)
     posing.keep_fist_from_rolling(rig, "R", fist_in_guard, FIST_ROLLED_BACK)
-    keep_toes_planted(rig, foot_in_guard, FOOT_HALF_TURNED)
-    keep_toes_planted(rig, foot_in_guard, FOOT_HALF_BACK)
+    for frame in (FOOT_HALF_TURNED, FOOT_HALF_BACK):
+        posing.save_half_pivot(rig, "R", foot_in_guard, REAR_TOES_POSITION, FOOT_TURN, HEEL_LIFT, frame)
 
     # Leaves the file showing the stance, as it did before
     posing.show_stance(rig)

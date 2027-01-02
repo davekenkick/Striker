@@ -27,7 +27,7 @@ export function App() {
       />
 
       {/* pointer-events-none lets the mouse reach the 3D view around the bar */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 px-3.5 pt-2.5">
+      <div className="pointer-events-none fixed inset-x-0 top-0 flex flex-wrap items-center gap-x-10 gap-y-5 px-3.5 pt-2.5">
         <Logo />
         <TopBar stance={stance} isPlaying={isPlaying} onFlipStance={flipStance} />
       </div>
